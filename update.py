@@ -231,7 +231,7 @@ def main():
                      f'<img src="cards/{n}-light.svg" width="840" alt="{n}"></picture>')
     open(os.path.join(ROOT, 'README.md'), 'w', encoding='utf-8').write(
         '\n\n'.join(pic(n) for n in ['overview', 'rating', 'heatmap', 'recent']) +
-        f'\n\n[Codeforces](https://codeforces.com/profile/{CF})   [BOJ](https://www.acmicpc.net/user/{BOJ})   [solved.ac](https://solved.ac/profile/{BOJ})\n')
+        f'\n\n[Codeforces](https://codeforces.com/profile/{CF})   [BOJ](https://www.acmicpc.net/user/{BOJ})   [solved.ac](https://solved.ac/profile/{BOJ})   [풀이 기록](https://github.com/yongjun49/algo-archive)\n')
 
 
 if __name__ == '__main__':
