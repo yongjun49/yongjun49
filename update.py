@@ -77,11 +77,24 @@ def load_boj():
         break
     data['last_id'] = newest
     json.dump(data, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    m = re.search(r'사용자는 ([A-Za-z]+ [IV]+), 레이팅 ([\d,]+)이며 문제 ([\d,]+)개', get(f'https://solved.ac/profile/{BOJ}'))
-    prof = {'tier': m[1], 'rating': int(m[2].replace(',', '')), 'solved': int(m[3].replace(',', ''))} if m else data.get('profile')
-    data['profile'] = prof
+    data['profile'] = solvedac_profile() or data.get('profile')
     json.dump(data, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     return data
+
+
+def solvedac_profile():
+    try:  # solved.ac가 GitHub Actions IP를 403으로 막음
+        m = re.search(r'사용자는 ([A-Za-z]+ [IV]+), 레이팅 ([\d,]+)이며 문제 ([\d,]+)개', get(f'https://solved.ac/profile/{BOJ}'))
+        return {'tier': m[1], 'rating': int(m[2].replace(',', '')), 'solved': int(m[3].replace(',', ''))}
+    except Exception:
+        pass
+    try:  # 대신 solved.ac 값을 그려 주는 배지 SVG에서 읽음
+        t = re.findall(r'>\s*([^<>\s][^<>]*?)\s*<', get(f'http://mazassumnida.wtf/api/generate_badge?boj={BOJ}'))
+        m = re.fullmatch(r'([A-Za-z]+)([1-5])', t[0])
+        num = lambda k: int(t[t.index(k) + 1].replace(',', ''))
+        return {'tier': f"{m[1]} {['I', 'II', 'III', 'IV', 'V'][int(m[2]) - 1]}", 'rating': num('rate'), 'solved': num('solved')}
+    except Exception:
+        return None
 
 
 # ---------- drawing ----------
