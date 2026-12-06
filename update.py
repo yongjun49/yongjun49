@@ -241,7 +241,7 @@ def main():
     a = lambda n: f'<a href="{links[n]}">{pic(n, "50%")}</a>' if n in links else ''
     rows = '<br>\n'.join(a(f'recent-p{i}') + a(f'recent-c{i}') for i in range(6))
     open(os.path.join(ROOT, 'README.md'), 'w', encoding='utf-8').write(
-        '\n\n'.join(pic(n) for n in ['overview', 'rating', 'heatmap']) + '\n\n' + pic('recent-head', '100%') + f'\n\n<p>\n{rows}\n</p>' +
+        '\n\n'.join(pic(n) for n in ['overview', 'rating', 'heatmap']) + f"\n\n<p>\n{pic('recent-head', '100%')}<br>\n{rows}\n</p>" +
         f'\n\n[Codeforces](https://codeforces.com/profile/{CF})   [BOJ](https://www.acmicpc.net/user/{BOJ})   [solved.ac](https://solved.ac/profile/{BOJ})   [풀이 기록](https://github.com/yongjun49/algo-archive)\n')
 
 

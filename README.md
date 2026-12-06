@@ -4,9 +4,8 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="cards/heatmap-dark.svg"><img src="cards/heatmap-light.svg" width="840" alt="heatmap"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-head-dark.svg"><img src="cards/recent-head-light.svg" width="100%" alt="recent-head"></picture>
-
 <p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-head-dark.svg"><img src="cards/recent-head-light.svg" width="100%" alt="recent-head"></picture><br>
 <a href="https://github.com/yongjun49/algo-archive/tree/main/codeforces/2294D"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-p0-dark.svg"><img src="cards/recent-p0-light.svg" width="50%" alt="recent-p0"></picture></a><a href="https://codeforces.com/contest/2294"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-c0-dark.svg"><img src="cards/recent-c0-light.svg" width="50%" alt="recent-c0"></picture></a><br>
 <a href="https://github.com/yongjun49/algo-archive/tree/main/codeforces/2294C"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-p1-dark.svg"><img src="cards/recent-p1-light.svg" width="50%" alt="recent-p1"></picture></a><a href="https://codeforces.com/contest/2284"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-c1-dark.svg"><img src="cards/recent-c1-light.svg" width="50%" alt="recent-c1"></picture></a><br>
 <a href="https://github.com/yongjun49/algo-archive/tree/main/codeforces/2294B"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-p2-dark.svg"><img src="cards/recent-p2-light.svg" width="50%" alt="recent-p2"></picture></a><a href="https://codeforces.com/contest/2269"><picture><source media="(prefers-color-scheme: dark)" srcset="cards/recent-c2-dark.svg"><img src="cards/recent-c2-light.svg" width="50%" alt="recent-c2"></picture></a><br>
