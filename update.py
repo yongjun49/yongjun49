@@ -107,12 +107,12 @@ def text(x, y, s, size, fill, weight=400, anchor='start'):
     return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{html.escape(str(s))}</text>'
 
 
-def overview(c, info, rating, boj):
+def overview(c, info, rating, boj, cf_count):
     W, H = 840, 170
     r = info.get('rating', 0); _, name, col, _ = cf_rank(r); col = cfc(col, c)
     b = [text(24, 34, 'Codeforces', 13, c['sub'], 600), text(196, 34, CF, 13, c['sub'], 400, 'end'),
          text(24, 84, f'{r}', 40, col, 700), text(24, 108, name, 14, col, 600),
-         text(24, 134, f'최고 {info.get("maxRating", r)}   대회 {len(rating)}회', 12, c['sub'])]
+         text(24, 134, f'탑레이팅 {info.get("maxRating", r)}   푼 문제 {cf_count:,}', 12, c['sub'])]
     hist = [x['newRating'] for x in rating[-20:]] or [r]
     lo, hi = min(hist) - 30, max(hist) + 30
     pts = ' '.join(f'{214 + i * 186 / max(len(hist) - 1, 1):.1f},{130 - (v - lo) / (hi - lo) * 70:.1f}' for i, v in enumerate(hist))
@@ -192,28 +192,34 @@ def heatmap(c, days, title):
     return svg(W, H, ''.join(b), c)
 
 
+def bare(w, h, body):  # 배경 없는 SVG: README에서 줄마다 링크를 걸려고 쪼갠 조각
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{FONT}">{body}</svg>'
+
+
+ARCHIVE = 'https://github.com/yongjun49/algo-archive/tree/main'
+
+
 def recent(c, cf_solved, boj, rating):
-    W, H = 840, 236
-    rows = [(v['t'], 'BOJ', f'{k}  {v["title"]}', TIER_NAMES[v['tier']] if v.get('tier') else '', tier_color(v.get('tier')) if v.get('tier') else c['sub']) for k, v in boj['solved'].items()]
-    rows += [(v['t'], 'CF', f'{k}  {v["title"]}', str(v['rating'] or ''), cfc(cf_rank(v['rating'])[2], c) if v.get('rating') else c['sub']) for k, v in cf_solved.items()]
+    """최근 푼 문제 6개(왼쪽)와 최근 대회 6개(오른쪽)를 줄 단위 SVG로. [(name, svg, link)]"""
+    rows = [(v['t'], 'BOJ', k, v['title'], TIER_NAMES[v['tier']] if v.get('tier') else '', tier_color(v.get('tier')) if v.get('tier') else c['sub'], f'{ARCHIVE}/boj/{k}') for k, v in boj['solved'].items()]
+    rows += [(v['t'], 'CF', k, v['title'], str(v['rating'] or ''), cfc(cf_rank(v['rating'])[2], c) if v.get('rating') else c['sub'], f'{ARCHIVE}/codeforces/{k}') for k, v in cf_solved.items()]
     rows = sorted(rows, reverse=True)[:6]
-    b = [text(20, 30, '최근 푼 문제', 13, c['sub'], 600), text(440, 30, '최근 대회', 13, c['sub'], 600),
-         f'<line x1="420" y1="20" x2="420" y2="{H - 20}" stroke="{c["line"]}"/>']
-    for i, (t, site, title, lv, col) in enumerate(rows):
-        y = 62 + i * 28
-        title = title if len(title) <= 24 else title[:23] + '…'
-        b += [text(20, y, datetime.fromtimestamp(t, KST).strftime('%y.%m.%d'), 12, c['sub']), text(84, y, site, 11, c['sub'], 600),
-              text(120, y, title, 13, c['text']), text(400, y, lv, 11, col, 600, 'end')]
+    sep = f'<line x1="0" y1="35.5" x2="400" y2="35.5" stroke="{c["grid"]}"/>'
+    out = [('recent-head', bare(840, 40, text(4, 26, '최근 푼 문제', 13, c['sub'], 600) + text(424, 26, '최근 대회', 13, c['sub'], 600)
+                                + text(820, 26, f'갱신 {datetime.now(KST):%m-%d %H:%M}', 10, c['sub'], 400, 'end')), None)]
+    for i, (t, site, k, title, lv, col, link) in enumerate(rows):
+        title = f'{k}  {title}'; title = title if len(title) <= 24 else title[:23] + '…'
+        out.append((f'recent-p{i}', bare(420, 36, text(4, 23, datetime.fromtimestamp(t, KST).strftime('%y.%m.%d'), 12, c['sub']) + text(68, 23, site, 11, c['sub'], 600)
+                                       + text(104, 23, title, 13, c['text']) + text(396, 23, lv, 11, col, 600, 'end') + sep), link))
     for i, e in enumerate(reversed(rating[-6:])):
-        y = 62 + i * 28; dlt = e['newRating'] - e['oldRating']
+        dlt = e['newRating'] - e['oldRating']
         name = e['contestName'].replace('Codeforces ', '').replace('Educational Codeforces Round', 'Edu Round')
         name = name if len(name) <= 27 else name[:26] + '…'
-        b += [text(440, y, datetime.fromtimestamp(e['ratingUpdateTimeSeconds'], KST).strftime('%y.%m.%d'), 12, c['sub']),
-              text(504, y, name, 13, c['text']), text(744, y, f'{e["rank"]}등', 12, c['sub'], 400, 'end'),
-              text(816, y, f'{dlt:+d}', 12, '#1a7f37' if dlt >= 0 else '#cf222e', 600, 'end')]
-    now = datetime.now(KST).strftime('%Y-%m-%d %H:%M')
-    b.append(text(W - 20, H - 10, f'갱신 {now} KST', 10, c['sub'], 400, 'end'))
-    return svg(W, H, ''.join(b), c)
+        out.append((f'recent-c{i}', bare(420, 36, text(4, 23, datetime.fromtimestamp(e['ratingUpdateTimeSeconds'], KST).strftime('%y.%m.%d'), 12, c['sub'])
+                                       + text(68, 23, name, 13, c['text']) + text(316, 23, f'{e["rank"]}등', 12, c['sub'], 400, 'end')
+                                       + text(396, 23, f'{dlt:+d}', 12, '#1a7f37' if dlt >= 0 else '#cf222e', 600, 'end') + sep),
+                    f'https://codeforces.com/contest/{e["contestId"]}'))
+    return out
 
 
 def main():
@@ -223,14 +229,19 @@ def main():
     for v in list(cf_solved.values()) + list(boj['solved'].values()):
         k = datetime.fromtimestamp(v['t'], KST).date().isoformat(); days[k] = days.get(k, 0) + 1
     os.makedirs(os.path.join(ROOT, 'cards'), exist_ok=True)
+    links = {}
     for mode, c in THEME.items():
-        for name, s in [('overview', overview(c, info, rating, boj)), ('rating', rating_graph(c, rating)),
-                        ('heatmap', heatmap(c, days, '풀이 기록 (BOJ + Codeforces)')), ('recent', recent(c, cf_solved, boj, rating))]:
+        cards = [('overview', overview(c, info, rating, boj, len(cf_solved)), None), ('rating', rating_graph(c, rating), None),
+                 ('heatmap', heatmap(c, days, '풀이 기록 (BOJ + Codeforces)'), None)] + recent(c, cf_solved, boj, rating)
+        for name, s, link in cards:
             open(os.path.join(ROOT, 'cards', f'{name}-{mode}.svg'), 'w', encoding='utf-8').write(s)
-    pic = lambda n: (f'<picture><source media="(prefers-color-scheme: dark)" srcset="cards/{n}-dark.svg">'
-                     f'<img src="cards/{n}-light.svg" width="840" alt="{n}"></picture>')
+            links[name] = link
+    pic = lambda n, w='840': (f'<picture><source media="(prefers-color-scheme: dark)" srcset="cards/{n}-dark.svg">'
+                              f'<img src="cards/{n}-light.svg" width="{w}" alt="{n}"></picture>')
+    a = lambda n: f'<a href="{links[n]}">{pic(n, "50%")}</a>' if n in links else ''
+    rows = '<br>\n'.join(a(f'recent-p{i}') + a(f'recent-c{i}') for i in range(6))
     open(os.path.join(ROOT, 'README.md'), 'w', encoding='utf-8').write(
-        '\n\n'.join(pic(n) for n in ['overview', 'rating', 'heatmap', 'recent']) +
+        '\n\n'.join(pic(n) for n in ['overview', 'rating', 'heatmap']) + '\n\n' + pic('recent-head', '100%') + f'\n\n<p>\n{rows}\n</p>' +
         f'\n\n[Codeforces](https://codeforces.com/profile/{CF})   [BOJ](https://www.acmicpc.net/user/{BOJ})   [solved.ac](https://solved.ac/profile/{BOJ})   [풀이 기록](https://github.com/yongjun49/algo-archive)\n')
 
 
