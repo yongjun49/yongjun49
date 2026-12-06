@@ -227,9 +227,8 @@ def write_stats(info, rating, cf_solved, boj, days):
     cnt = {}
     for v in boj['solved'].values():
         if v.get('tier'): k = TIER_NAMES[v['tier']].split()[0]; cnt[k] = cnt.get(k, 0) + 1
-    rows = [(v['t'], 'BOJ', k, v['title'], f'https://www.acmicpc.net/problem/{k}') for k, v in boj['solved'].items()]
-    cfurl = lambda k: 'https://codeforces.com/problemset/problem/' + '/'.join(re.match(r'(\d+)(.*)', k).groups())
-    rows += [(v['t'], 'CF', k, v['title'], cfurl(k)) for k, v in cf_solved.items()]
+    rows = [(v['t'], 'BOJ', k, v['title'], f'{ARCHIVE}/boj/{k}') for k, v in boj['solved'].items()]
+    rows += [(v['t'], 'CF', k, v['title'], f'{ARCHIVE}/codeforces/{k}') for k, v in cf_solved.items()]
     out = {
         'updated': datetime.now(KST).isoformat(timespec='minutes'),
         'cf': {'handle': CF, 'rating': info.get('rating', 0), 'max': info.get('maxRating', 0), 'rank': cf_rank(info.get('rating', 0))[1], 'solved': len(cf_solved),
