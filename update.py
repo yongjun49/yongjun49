@@ -236,8 +236,9 @@ def main():
         for name, s, link in cards:
             open(os.path.join(ROOT, 'cards', f'{name}-{mode}.svg'), 'w', encoding='utf-8').write(s)
             links[name] = link
-    pic = lambda n, w='840': (f'<picture><source media="(prefers-color-scheme: dark)" srcset="cards/{n}-dark.svg">'
-                              f'<img src="cards/{n}-light.svg" width="{w}" alt="{n}"></picture>')
+    v = datetime.now(KST).strftime('%Y%m%d%H%M')  # 주소가 바뀌어야 브라우저가 옛 이미지를 다시 받음
+    pic = lambda n, w='840': (f'<picture><source media="(prefers-color-scheme: dark)" srcset="cards/{n}-dark.svg?v={v}">'
+                              f'<img src="cards/{n}-light.svg?v={v}" width="{w}" alt="{n}"></picture>')
     a = lambda n: f'<a href="{links[n]}">{pic(n, "50%")}</a>' if n in links else ''
     rows = '<br>\n'.join(a(f'recent-p{i}') + a(f'recent-c{i}') for i in range(6))
     open(os.path.join(ROOT, 'README.md'), 'w', encoding='utf-8').write(
