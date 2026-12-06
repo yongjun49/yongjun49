@@ -222,12 +222,32 @@ def recent(c, cf_solved, boj, rating):
     return out
 
 
+def write_stats(info, rating, cf_solved, boj, days):
+    """블로그(yongjun49.github.io)가 읽어 가는 기록 요약"""
+    cnt = {}
+    for v in boj['solved'].values():
+        if v.get('tier'): k = TIER_NAMES[v['tier']].split()[0]; cnt[k] = cnt.get(k, 0) + 1
+    rows = [(v['t'], 'BOJ', k, v['title'], f'https://www.acmicpc.net/problem/{k}') for k, v in boj['solved'].items()]
+    cfurl = lambda k: 'https://codeforces.com/problemset/problem/' + '/'.join(re.match(r'(\d+)(.*)', k).groups())
+    rows += [(v['t'], 'CF', k, v['title'], cfurl(k)) for k, v in cf_solved.items()]
+    out = {
+        'updated': datetime.now(KST).isoformat(timespec='minutes'),
+        'cf': {'handle': CF, 'rating': info.get('rating', 0), 'max': info.get('maxRating', 0), 'rank': cf_rank(info.get('rating', 0))[1], 'solved': len(cf_solved),
+               'history': [{'t': e['ratingUpdateTimeSeconds'], 'r': e['newRating'], 'd': e['newRating'] - e['oldRating'], 'name': e['contestName'], 'place': e['rank'], 'id': e['contestId']} for e in rating]},
+        'boj': {'handle': BOJ, **boj['profile'], 'tiers': cnt},
+        'days': days,
+        'recent': [{'t': t, 'site': site, 'id': k, 'title': title, 'url': url} for t, site, k, title, url in sorted(rows, reverse=True)[:8]],
+    }
+    json.dump(out, open(os.path.join(ROOT, 'data', 'stats.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
 def main():
     info, rating, cf_solved = load_cf()
     boj = load_boj()
     days = {}
     for v in list(cf_solved.values()) + list(boj['solved'].values()):
         k = datetime.fromtimestamp(v['t'], KST).date().isoformat(); days[k] = days.get(k, 0) + 1
+    write_stats(info, rating, cf_solved, boj, days)
     os.makedirs(os.path.join(ROOT, 'cards'), exist_ok=True)
     links = {}
     for mode, c in THEME.items():
